@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For Ruy — a soft, gentle page</title>
+  <style>
+    :root{
+      --bg: #fff7fb;
+      --bg-2:#fdeef6;
+      --text:#2a2a2a;
+      --muted:#7a7a7a;
+      --accent:#f7b6d5;
+      --accent-2:#ffdbe9;
+      --ok:#5cc399;
+      --card:#ffffffcc;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+    [data-theme="night"]{
+      --bg:#1a1216;
+      --bg-2:#21161b;
+      --text:#f7f2f5;
+      --muted:#c7c7c7;
+      --accent:#ff8fb6;
+      --accent-2:#5b2f41;
+      --card:#20161bcc;
+      --shadow: 0 12px 26px rgba(0,0,0,.35);
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, Noto Sans, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text); background:linear-gradient(180deg,var(--bg),var(--bg-2));
+      display:grid; place-items:center; padding:18px;
+      transition:background-color .4s ease, color .4s ease;
+    }
+
+    /* Subtle floating hearts (very gentle for headache) */
+    .bg-hearts{
+      position:fixed; inset:0; pointer-events:none; overflow:hidden; opacity:.25;
+      filter: blur(1px) saturate(.95);
+    }
+    .heart{ position:absolute; width:16px; height:16px; transform:translate(-50%,-50%) rotate(45deg);
+      background:var(--accent);
+      box-shadow: var(--shadow);
+      animation: float var(--dur, 18s) linear infinite;
+      opacity:.45;
+    }
+    .heart:before, .heart:after{ content:""; position:absolute; width:16px; height:16px; background:var(--accent); border-radius:50%; }
+    .heart:before{ left:-8px; }
+    .heart:after{ top:-8px; }
+    @keyframes float{ from{ transform:translate(var(--x, 0), 110vh) rotate(45deg);} to{ transform:translate(calc(var(--x, 0) + var(--drift, 0px)), -10vh) rotate(45deg);} }
+
+    .wrap{ width:100%; max-width: 480px; }
+    .card{ background:var(--card); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.35);
+      border-radius:24px; padding:20px; box-shadow: var(--shadow);
+    }
+    .title{ display:flex; align-items:center; gap:12px; }
+    .title h1{ margin:0; font-size:1.35rem; letter-spacing:.2px; }
+    .subtitle{ margin-top:6px; color:var(--muted); font-size:.95rem; }
+
+    .row{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:16px; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 14px;
+      border-radius:16px; border:1px solid rgba(0,0,0,.07); background:linear-gradient(180deg,var(--accent-2), #ffffff);
+      box-shadow: var(--shadow); cursor:pointer; user-select:none; font-weight:600;
+      transition: transform .08s ease;
+    }
+    .btn:active{ transform: translateY(1px) scale(.995); }
+
+    .controls{ display:flex; gap:10px; flex-wrap:wrap; }
+    .chip{ padding:10px 12px; border-radius:999px; background:#ffffffa8; border:1px solid rgba(0,0,0,.06); cursor:pointer; }
+    .chip input{ margin-right:8px; }
+
+    /* Breathing coach */
+    .coach{ margin-top:10px; background:#ffffffb8; border:1px solid rgba(0,0,0,.05); border-radius:20px; padding:16px; }
+    .circle{ width:150px; height:150px; border-radius:50%; margin:12px auto; display:grid; place-items:center; position:relative; overflow:hidden;}
+    .pulse{ position:absolute; inset:0; border-radius:50%; background: radial-gradient(circle at 50% 50%, var(--accent-2), transparent 60%);
+      animation: pulse 8s ease-in-out infinite; }
+    @keyframes pulse{ 0%{ transform:scale(.65);} 50%{ transform:scale(1);} 100%{ transform:scale(.65);} }
+    .coach h3{ margin:6px 0 0; text-align:center; font-size:1.05rem; }
+    .coach p{ margin:6px 0 0; text-align:center; color:var(--muted); font-size:.95rem; }
+
+    .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .mini{ background:#ffffffc8; border-radius:16px; padding:12px; border:1px solid rgba(0,0,0,.06); }
+    .mini h4{ margin:0 0 6px; font-size:.95rem; }
+    .mini p{ margin:0; color:var(--muted); font-size:.9rem; }
+
+    .water{ display:flex; align-items:center; gap:10px; }
+    .glass{ width:40px; height:56px; border:2px solid #8abdd0; border-radius:10px 10px 6px 6px; position:relative; overflow:hidden; }
+    .fill{ position:absolute; bottom:0; left:0; right:0; height:0%; background:linear-gradient(180deg,#b8e7ff,#86cee6); transition:height .6s ease; }
+
+    .tips{ margin-top:12px; font-size:.95rem; color:var(--muted); }
+    .tips li{ margin:6px 0; }
+
+    .footer{ margin-top:14px; text-align:center; font-size:.85rem; color:var(--muted); }
+
+    /* Dialog */
+    dialog{ border:none; border-radius:20px; padding:0; width:min(520px, 92vw); box-shadow: var(--shadow); }
+    .dlg{ padding:20px; background:var(--card); }
+    dialog::backdrop{ background: rgba(0,0,0,.35); backdrop-filter: blur(2px); }
+
+    /* Reduced motion toggle */
+    .reduce-motion *{ animation: none !important; transition:none !important; }
+
+    @media (prefers-reduced-motion: reduce){
+      .pulse{ animation: none; }
+      .heart{ animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" aria-hidden="true" id="bgHearts"></div>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="title">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 22l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"></path></svg>
+        <h1>For Ruy — breathe, sip, and rest 🫶</h1>
+      </div>
+      <p class="subtitle">I made you a tiny soft corner to help your head feel lighter. Everything here is gentle — no bright flashes, no loud sounds. ♡</p>
+
+      <div class="controls" role="group" aria-label="Display options">
+        <label class="chip"><input type="checkbox" id="night"> Night mode</label>
+        <label class="chip"><input type="checkbox" id="motion"> Reduce motion</label>
+        <button class="chip" id="dim">Dim screen</button>
+      </div>
+
+      <div class="coach" id="coach">
+        <div class="circle" aria-live="polite">
+          <div class="pulse"></div>
+          <div id="timer" style="position:relative; z-index:1; font-weight:700;">60</div>
+        </div>
+        <h3 id="phase">Inhale softly…</h3>
+        <p>Follow 4–2–4 breathing: Inhale 4s · Hold 2s · Exhale 4s. One minute can help ease tension.</p>
+        <div style="text-align:center; margin-top:10px;">
+          <button class="btn" id="startBreath">Start 60‑second session</button>
+          <button class="btn" id="stopBreath" style="display:none;">Stop</button>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px;">
+        <div class="mini">
+          <h4>Rain hush (optional)</h4>
+          <p>Press play for a very soft, low‑pass "rain" noise. Volume is gentle by default.</p>
+          <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+            <button class="btn" id="rainBtn">Play</button>
+            <label style="font-size:.9rem; color:var(--muted);">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.12"></label>
+          </div>
+        </div>
+        <div class="mini">
+          <h4>Hydration check</h4>
+          <div class="water">
+            <div class="glass" aria-label="Water glass fill level"><div class="fill" id="fill"></div></div>
+            <div>
+              <div style="font-weight:700;">Glasses today: <span id="cups">0</span>/6</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <button class="btn" id="addCup" title="I drank water!">+1</button>
+                <button class="btn" id="resetCup" title="Reset">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini" style="margin-top:12px;">
+        <h4>A soft letter for you</h4>
+        <p>Open for a tiny love note. No pressure to read now — it will wait. 💌</p>
+        <button class="btn" id="openLetter">Open letter</button>
+      </div>
+
+      <ul class="tips">
+        <li>Dim the room and rest your eyes (20‑20‑20 rule).</li>
+        <li>Drink some water and have a light snack if you haven’t.</li>
+        <li>Place a cool cloth on your forehead/neck for 10 minutes.</li>
+        <li>Gentle neck/shoulder rolls: slow circles, no strain.</li>
+      </ul>
+
+      <div class="footer">Made with so much care by someone who adores you. ✨</div>
+    </section>
+  </main>
+
+  <dialog id="letter">
+    <div class="dlg">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 style="margin:0;">To my sweet Ruy 💖</h3>
+        <button class="chip" id="closeLetter">Close</button>
+      </div>
+      <p style="margin-top:10px; line-height:1.6;">
+        If your head is heavy, let me carry the heavy part: the worrying. You just breathe.
+        I’m right here, proud of you for taking care of yourself. Your smile is home for me,
+        and I’m cheering for your comfort with every little breath. Drink some water, rest those
+        pretty eyes, and remember: you are so loved — by me, endlessly. 🌷
+      </p>
+    </div>
+  </dialog>
+
+  <script>
+    // ——— Gentle background hearts (low count, slow) ———
+    const bg = document.getElementById('bgHearts');
+    const HEARTS = 14;
+    function spawnHearts(){
+      bg.innerHTML='';
+      for(let i=0;i<HEARTS;i++){
+        const h=document.createElement('div'); h.className='heart';
+        h.style.setProperty('--x', Math.random()*100+'vw');
+        h.style.setProperty('--drift', (Math.random()*40-20)+'px');
+        h.style.setProperty('--dur', (16 + Math.random()*10)+'s');
+        h.style.top = (-10 - Math.random()*80) + 'vh';
+        bg.appendChild(h);
+      }
+    }
+    spawnHearts();
+
+    // ——— Theme & motion controls ———
+    const night = document.getElementById('night');
+    const motion = document.getElementById('motion');
+    const dimBtn = document.getElementById('dim');
+
+    night.addEventListener('change',()=>{
+      document.documentElement.dataset.theme = night.checked ? 'night' : '';
+      localStorage.setItem('soft-theme', night.checked ? 'night' : 'day');
+    });
+    motion.addEventListener('change',()=>{
+      document.body.classList.toggle('reduce-motion', motion.checked);
+      localStorage.setItem('soft-motion', motion.checked ? 'off' : 'on');
+    });
+
+    // Restore preferences
+    (function(){
+      const t = localStorage.getItem('soft-theme');
+      if(t==='night'){ night.checked=true; document.documentElement.dataset.theme='night'; }
+      const m = localStorage.getItem('soft-motion');
+      if(m==='off'){ motion.checked=true; document.body.classList.add('reduce-motion'); }
+    })();
+
+    // Simple dim overlay
+    let dimOn=false; let dimEl;
+    dimBtn.addEventListener('click',()=>{
+      if(!dimOn){ dimEl=document.createElement('div'); Object.assign(dimEl.style,{position:'fixed',inset:'0',background:'rgba(0,0,0,.35)',backdropFilter:'blur(1px)',zIndex:'50'}); document.body.appendChild(dimEl); dimBtn.textContent='Undim screen'; }
+      else { dimEl?.remove(); dimBtn.textContent='Dim screen'; }
+      dimOn=!dimOn;
+    });
+
+    // ——— Breathing coach: 4-2-4 for ~60s ———
+    const startBtn=document.getElementById('startBreath');
+    const stopBtn=document.getElementById('stopBreath');
+    const phaseEl=document.getElementById('phase');
+    const timerEl=document.getElementById('timer');
+    let breathTimer, phaseTimer, remaining=60;
+
+    function setPhase(text){ phaseEl.textContent=text; }
+    function tick(){ remaining--; timerEl.textContent = remaining; if(remaining<=0){ stopBreathing(); phaseEl.textContent='Done. How do you feel?'; } }
+
+    function cycle(){
+      // Inhale 4s, hold 2s, exhale 4s
+      setPhase('Inhale softly…');
+      phaseTimer = setTimeout(()=>{
+        setPhase('Hold…');
+        phaseTimer = setTimeout(()=>{
+          setPhase('Exhale slowly…');
+          phaseTimer = setTimeout(()=>{ if(remaining>0) cycle(); }, 4000);
+        }, 2000);
+      }, 4000);
+    }
+
+    function startBreathing(){
+      remaining=60; timerEl.textContent=remaining; startBtn.style.display='none'; stopBtn.style.display='inline-flex';
+      cycle(); breathTimer=setInterval(tick,1000);
+    }
+    function stopBreathing(){
+      clearInterval(breathTimer); clearTimeout(phaseTimer); startBtn.style.display='inline-flex'; stopBtn.style.display='none';
+    }
+
+    startBtn.addEventListener('click', startBreathing);
+    stopBtn.addEventListener('click', stopBreathing);
+
+    // ——— Rain noise using WebAudio (very gentle) ———
+    let ctx, gain, lp, srcNode, noiseBuf; let playing=false;
+    function createNoiseBuffer(){
+      const seconds = 2; // short buffer, looped
+      const rate = 44100; const len = seconds*rate;
+      const buffer = ctx.createBuffer(1, len, rate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0; // brown(ish) noise
+      for (let i=0; i<len; i++){
+        const white = Math.random()*2-1;
+        lastOut = (lastOut + (0.02 * white)) / 1.02;
+        data[i] = lastOut * 0.85; // soften
+      }
+      return buffer;
+    }
+
+    function startRain(){
+      if(playing) return;
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if(!noiseBuf) noiseBuf = createNoiseBuffer();
+      srcNode = ctx.createBufferSource(); srcNode.buffer = noiseBuf; srcNode.loop = true;
+      gain = ctx.createGain(); gain.gain.value = parseFloat(document.getElementById('vol').value || '0.12');
+      lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1500; lp.Q.value=0.2;
+      srcNode.connect(lp); lp.connect(gain); gain.connect(ctx.destination);
+      srcNode.start(); playing=true; rainBtn.textContent='Pause';
+    }
+    function stopRain(){ if(!playing) return; srcNode.stop(); playing=false; rainBtn.textContent='Play'; }
+
+    const rainBtn=document.getElementById('rainBtn');
+    const vol=document.getElementById('vol');
+    rainBtn.addEventListener('click',()=> playing? stopRain() : startRain());
+    vol.addEventListener('input',()=>{ if(gain) gain.gain.value = parseFloat(vol.value); });
+
+    // ——— Hydration tracker ———
+    const fill=document.getElementById('fill');
+    const cupsEl=document.getElementById('cups');
+    const addCup=document.getElementById('addCup');
+    const resetCup=document.getElementById('resetCup');
+    let cups = parseInt(localStorage.getItem('cups')||'0');
+    function syncCups(){ cupsEl.textContent=cups; fill.style.height = Math.min(cups/6*100,100) + '%'; localStorage.setItem('cups', cups); }
+    addCup.addEventListener('click',()=>{ cups = Math.min(cups+1, 6); syncCups(); });
+    resetCup.addEventListener('click',()=>{ cups=0; syncCups(); });
+    syncCups();
+
+    // ——— Letter dialog ———
+    const dlg=document.getElementById('letter');
+    document.getElementById('openLetter').addEventListener('click',()=> dlg.showModal());
+    document.getElementById('closeLetter').addEventListener('click',()=> dlg.close());
+
+    // Make sure ESC closes and space/enter don’t trap focus
+    dlg.addEventListener('cancel', e=>{ e.preventDefault(); dlg.close(); });
+  </script>
+</body>
+</html>
